@@ -1,0 +1,41 @@
+[gd_scene load_steps=4 format=3 uid="uid://rwnd0verl4y01"]
+
+[ext_resource type="Script" path="res://scenes/ui/RewindOverlay.gd" id="1_overlay"]
+[ext_resource type="Shader" path="res://scenes/shaders/rewind_vcr.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vcr"]
+shader = ExtResource("2_shader")
+shader_parameter/intensity = 0.0
+
+[node name="RewindOverlay" type="CanvasLayer"]
+layer = 20
+visible = false
+script = ExtResource("1_overlay")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_vcr")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RewindLabel" type="Label" parent="."]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -30.0
+offset_right = 200.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_font_sizes/font_size = 32
+text = "◀◀ REWINDING 4X"
+horizontal_alignment = 1
+vertical_alignment = 1

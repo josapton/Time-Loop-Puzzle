@@ -1,0 +1,90 @@
+[gd_scene load_steps=10 format=3 uid="uid://chmbr04snkrn4"]
+
+[ext_resource type="Script" path="res://scenes/levels/TimeLoopManager.gd" id="1_manager"]
+[ext_resource type="PackedScene" path="res://scenes/actors/TimeActor.tscn" id="2_actor"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundSwitch.tscn" id="4_switch"]
+[ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundDoor.tscn" id="5_door"]
+[ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundLaser.tscn" id="6_laser"]
+[ext_resource type="PackedScene" path="res://scenes/objects/ExitPortal.tscn" id="7_portal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="8_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/RewindOverlay.tscn" id="9_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/ui/LevelCompleteDialog.tscn" id="10_dialog"]
+
+[node name="Chamber4" type="Node2D"]
+script = ExtResource("1_manager")
+chamber_name = "CHAMBER 4: SINKRONISASI PENUH"
+max_loop_duration = 16.0
+max_clones = 3
+actor_scene = ExtResource("2_actor")
+
+[node name="Background" type="CanvasModulate" parent="."]
+color = Color(0.95, 0.96, 1, 1)
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(160, 560)
+
+[node name="ClonesContainer" type="Node2D" parent="."]
+
+[node name="Environment" type="Node2D" parent="."]
+
+[node name="Floor" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(640, 620)
+platform_size = Vector2(1200, 40)
+
+[node name="Ceiling" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(640, 60)
+platform_size = Vector2(1200, 40)
+
+[node name="WallLeft" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(50, 340)
+platform_size = Vector2(40, 600)
+
+[node name="WallRight" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(1230, 340)
+platform_size = Vector2(40, 600)
+
+[node name="PlatformA" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(300, 430)
+platform_size = Vector2(200, 24)
+
+[node name="MidWall" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(740, 260)
+platform_size = Vector2(28, 440)
+
+[node name="HighWalkway" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(920, 470)
+platform_size = Vector2(330, 24)
+
+[node name="DoorDivider" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(960, 219)
+platform_size = Vector2(24, 318)
+
+[node name="TimeBoundObjects" type="Node2D" parent="."]
+
+[node name="SwitchA" parent="TimeBoundObjects" instance=ExtResource("4_switch")]
+position = Vector2(300, 414)
+
+[node name="SwitchB" parent="TimeBoundObjects" instance=ExtResource("4_switch")]
+position = Vector2(560, 600)
+
+[node name="TimeBoundLaser" parent="TimeBoundObjects" instance=ExtResource("6_laser")]
+position = Vector2(754, 520)
+linked_switch_path = NodePath("../SwitchB")
+beam_length = 80.0
+is_vertical = true
+
+[node name="TimeBoundDoor" parent="TimeBoundObjects" instance=ExtResource("5_door")]
+position = Vector2(960, 458)
+linked_switch_path = NodePath("../SwitchA")
+door_height = 80.0
+door_width = 20.0
+
+[node name="ExitPortal" parent="." instance=ExtResource("7_portal")]
+position = Vector2(1100, 410)
+
+[node name="HUD" parent="." instance=ExtResource("8_hud")]
+
+[node name="RewindOverlay" parent="." instance=ExtResource("9_overlay")]
+
+[node name="LevelCompleteDialog" parent="." instance=ExtResource("10_dialog")]

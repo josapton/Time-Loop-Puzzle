@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3 uid="uid://pltf0rm001chm"]
+
+[ext_resource type="Script" path="res://scenes/objects/Platform.gd" id="1_platform"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
+size = Vector2(200, 32)
+
+[node name="Platform" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 7
+script = ExtResource("1_platform")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_platform")

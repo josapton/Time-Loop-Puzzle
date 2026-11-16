@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3 uid="uid://e45m99las3rr"]
+
+[ext_resource type="Script" path="res://scenes/objects/TimeBoundLaser.gd" id="1_laser"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_laser"]
+size = Vector2(120, 10)
+
+[node name="TimeBoundLaser" type="Area2D"]
+collision_layer = 16
+collision_mask = 1
+script = ExtResource("1_laser")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(60, 0)
+shape = SubResource("RectangleShape2D_laser")

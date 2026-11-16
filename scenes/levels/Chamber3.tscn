@@ -1,0 +1,76 @@
+[gd_scene load_steps=10 format=3 uid="uid://chmbr03mssatmp"]
+
+[ext_resource type="Script" path="res://scenes/levels/TimeLoopManager.gd" id="1_manager"]
+[ext_resource type="PackedScene" path="res://scenes/actors/TimeActor.tscn" id="2_actor"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundSwitch.tscn" id="4_switch"]
+[ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundDoor.tscn" id="5_door"]
+[ext_resource type="PackedScene" path="res://scenes/objects/ChronoBox.tscn" id="6_box"]
+[ext_resource type="PackedScene" path="res://scenes/objects/ExitPortal.tscn" id="7_portal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="8_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/RewindOverlay.tscn" id="9_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/ui/LevelCompleteDialog.tscn" id="10_dialog"]
+[ext_resource type="PackedScene" path="res://scenes/levels/Chamber4.tscn" id="11_next"]
+
+[node name="Chamber3" type="Node2D"]
+script = ExtResource("1_manager")
+chamber_name = "CHAMBER 3: MASSA TEMPORAL"
+max_loop_duration = 15.0
+max_clones = 2
+actor_scene = ExtResource("2_actor")
+next_chamber_scene = ExtResource("11_next")
+
+[node name="Background" type="CanvasModulate" parent="."]
+color = Color(0.95, 0.96, 1, 1)
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(180, 560)
+
+[node name="ClonesContainer" type="Node2D" parent="."]
+
+[node name="Environment" type="Node2D" parent="."]
+
+[node name="Floor" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(640, 620)
+platform_size = Vector2(1200, 40)
+
+[node name="Ceiling" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(640, 60)
+platform_size = Vector2(1200, 40)
+
+[node name="WallLeft" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(50, 340)
+platform_size = Vector2(40, 600)
+
+[node name="WallRight" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(1230, 340)
+platform_size = Vector2(40, 600)
+
+[node name="MidWall" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(960, 290)
+platform_size = Vector2(30, 460)
+
+[node name="ChronoImmuneObjects" type="Node2D" parent="."]
+
+[node name="ChronoBox" parent="ChronoImmuneObjects" instance=ExtResource("6_box")]
+position = Vector2(420, 580)
+
+[node name="TimeBoundObjects" type="Node2D" parent="."]
+
+[node name="TimeBoundSwitch" parent="TimeBoundObjects" instance=ExtResource("4_switch")]
+position = Vector2(720, 600)
+
+[node name="TimeBoundDoor" parent="TimeBoundObjects" instance=ExtResource("5_door")]
+position = Vector2(960, 600)
+linked_switch_path = NodePath("../TimeBoundSwitch")
+door_height = 80.0
+door_width = 20.0
+
+[node name="ExitPortal" parent="." instance=ExtResource("7_portal")]
+position = Vector2(1100, 560)
+
+[node name="HUD" parent="." instance=ExtResource("8_hud")]
+
+[node name="RewindOverlay" parent="." instance=ExtResource("9_overlay")]
+
+[node name="LevelCompleteDialog" parent="." instance=ExtResource("10_dialog")]

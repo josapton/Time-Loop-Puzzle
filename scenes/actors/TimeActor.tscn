@@ -1,0 +1,40 @@
+[gd_scene load_steps=5 format=3 uid="uid://bvyfx1e4w0e5a"]
+
+[ext_resource type="Script" path="res://scenes/actors/TimeActor.gd" id="1_actor"]
+[ext_resource type="Script" path="res://scenes/actors/CloneGhostTrail.gd" id="2_trail"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_main"]
+size = Vector2(20, 36)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_head_plat"]
+size = Vector2(32, 6)
+
+[node name="TimeActor" type="CharacterBody2D"]
+script = ExtResource("1_actor")
+
+[node name="MainCollision" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_main")
+
+[node name="HeadPlatform" type="StaticBody2D" parent="."]
+position = Vector2(0, -18)
+collision_layer = 4
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HeadPlatform"]
+shape = SubResource("RectangleShape2D_head_plat")
+one_way_collision = true
+one_way_collision_margin = 6.0
+
+[node name="GhostTrail" type="Line2D" parent="."]
+top_level = true
+script = ExtResource("2_trail")
+
+[node name="NameLabel" type="Label" parent="."]
+offset_left = -50.0
+offset_top = -42.0
+offset_right = 50.0
+offset_bottom = -22.0
+theme_override_font_sizes/font_size = 11
+text = "YOU"
+horizontal_alignment = 1
+vertical_alignment = 1

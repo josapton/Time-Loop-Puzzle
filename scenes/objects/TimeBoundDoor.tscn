@@ -1,0 +1,15 @@
+[gd_scene load_steps=3 format=3 uid="uid://d3m0or882d00r"]
+
+[ext_resource type="Script" path="res://scenes/objects/TimeBoundDoor.gd" id="1_door"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(16, 72)
+
+[node name="TimeBoundDoor" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 7
+script = ExtResource("1_door")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -36)
+shape = SubResource("RectangleShape2D_door")

@@ -1,0 +1,17 @@
+[gd_scene load_steps=3 format=3 uid="uid://c6y788e001swi"]
+
+[ext_resource type="Script" path="res://scenes/objects/TimeBoundSwitch.gd" id="1_switch"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_switch"]
+size = Vector2(44, 12)
+
+[node name="TimeBoundSwitch" type="Area2D"]
+collision_layer = 8
+collision_mask = 15
+script = ExtResource("1_switch")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 0)
+shape = SubResource("RectangleShape2D_switch")
+
+[node name="Visual" type="Node2D" parent="."]
