@@ -86,7 +86,15 @@ func reset_for_new_cycle() -> void:
 	recorded_states.clear()
 	bodies_on_plate.clear()
 	is_pressed = false
-	toggled.emit(false)
+	for box: Node in get_tree().get_nodes_in_group("pushable_box"):
+		if box is Node2D:
+			var node2d := box as Node2D
+			var dx: float = absf(node2d.global_position.x - global_position.x)
+			var dy: float = absf(node2d.global_position.y - global_position.y)
+			if dx < 30.0 and dy < 28.0:
+				is_pressed = true
+				break
+	toggled.emit(is_pressed)
 	queue_redraw()
 
 func _draw() -> void:

@@ -21,6 +21,7 @@ var clone_generation: int = 0
 var is_interacting: bool = false
 var facing_right: bool = true
 var is_paradoxed: bool = false
+var passenger: CharacterBody2D = null
 
 # Platforming polish: coyote time & jump buffer
 var coyote_timer: float = 0.0
@@ -38,20 +39,33 @@ var glitch_offset: Vector2 = Vector2.ZERO
 
 @onready var main_collision: CollisionShape2D = $MainCollision
 @onready var head_platform: StaticBody2D = $HeadPlatform
+@onready var passenger_detector: Area2D = $PassengerDetector
 @onready var name_label: Label = $NameLabel
 @onready var ghost_trail: CloneGhostTrail = $GhostTrail
 
 func _ready() -> void:
 	add_to_group("time_actors")
+	if is_instance_valid(passenger_detector):
+		passenger_detector.body_entered.connect(_on_passenger_entered)
+		passenger_detector.body_exited.connect(_on_passenger_exited)
 	if not is_clone:
 		setup_as_player()
 	queue_redraw()
+
+func _on_passenger_entered(body: Node2D) -> void:
+	if is_clone and body is CharacterBody2D and not (body is TimeActor and body.is_clone):
+		passenger = body as CharacterBody2D
+
+func _on_passenger_exited(body: Node2D) -> void:
+	if passenger == body:
+		passenger = null
 
 func setup_as_player() -> void:
 	is_clone = false
 	clone_generation = -1
 	modulate = Color.WHITE
 	z_index = 10
+	passenger = null
 	if is_instance_valid(name_label):
 		name_label.text = "YOU"
 		name_label.modulate = Color(1.0, 1.0, 1.0, 0.9)
@@ -61,8 +75,9 @@ func setup_as_player() -> void:
 		main_collision.set_deferred("disabled", false)
 	if is_instance_valid(head_platform):
 		head_platform.get_node("CollisionShape2D").set_deferred("disabled", true)
+	if is_instance_valid(passenger_detector):
+		passenger_detector.monitoring = false
 	# Player layer 1, collides with walls(1), boxes(2), and clone head platforms(4)
-	# Does NOT collide with clone body (layer 8), so player walks right through clone bodies!
 	collision_layer = 1
 	collision_mask = 1 | 2 | 4
 
@@ -72,6 +87,7 @@ func setup_as_clone(generation_index: int) -> void:
 	var col: Color = CLONE_COLORS[generation_index % CLONE_COLORS.size()]
 	modulate = col
 	z_index = 5
+	passenger = null
 	if is_instance_valid(name_label):
 		name_label.text = "CLONE #" + str(generation_index + 1)
 		name_label.modulate = col
@@ -79,12 +95,12 @@ func setup_as_clone(generation_index: int) -> void:
 		ghost_trail.visible = true
 		ghost_trail.set_clone_color(col)
 		
-	# Clone body collision layer 8: triggers switches and touches floors, but non-blocking to live player!
 	if is_instance_valid(main_collision):
 		main_collision.set_deferred("disabled", false)
-	# Enable the one-way head platform on layer 4 so live player can land and stand on clone's head!
 	if is_instance_valid(head_platform):
 		head_platform.get_node("CollisionShape2D").set_deferred("disabled", false)
+	if is_instance_valid(passenger_detector):
+		passenger_detector.monitoring = true
 		
 	collision_layer = 8
 	collision_mask = 1 | 2
@@ -121,13 +137,21 @@ func _physics_process(delta: float) -> void:
 
 	if jump_buffer_timer > 0.0 and coyote_timer > 0.0:
 		var jump_power := JUMP_VELOCITY
-		# Springboard bounce if jumping from on top of a clone
+		# Springboard bounce if jumping from on top of a clone (or clone's HeadPlatform)
 		for i in range(get_slide_collision_count()):
 			var col := get_slide_collision(i)
 			var collider := col.get_collider()
-			if collider is TimeActor and collider.is_clone:
-				jump_power = JUMP_VELOCITY * 1.15
-				break
+			if collider != null:
+				var target_actor: TimeActor = null
+				if collider is TimeActor:
+					target_actor = collider
+				elif collider.get_parent() is TimeActor:
+					target_actor = collider.get_parent() as TimeActor
+				if target_actor != null and target_actor.is_clone:
+					# Subtle momentum transfer (capped to keep jump realistic and controllable)
+					var upward_boost := minf(0.0, target_actor.velocity.y * 0.15)
+					jump_power = clampf(JUMP_VELOCITY * 1.05 + upward_boost, -520.0, JUMP_VELOCITY)
+					break
 		velocity.y = jump_power
 		coyote_timer = 0.0
 		jump_buffer_timer = 0.0
@@ -207,6 +231,16 @@ func apply_playback_frame(timeline: Array, tick: int) -> void:
 				paradox_triggered.emit(self)
 				queue_redraw()
 				return
+
+	# Carry passenger (live player) smoothly with the clone
+	if is_instance_valid(passenger) and not is_paradoxed:
+		passenger.global_position += delta_pos
+		# If clone is ascending/jumping, lift and propel the passenger upward
+		if frame.velocity.y < 0.0:
+			passenger.velocity.y = minf(passenger.velocity.y, frame.velocity.y)
+
+	if is_instance_valid(head_platform):
+		head_platform.constant_linear_velocity = frame.velocity
 
 	global_position = frame.position
 	velocity = frame.velocity

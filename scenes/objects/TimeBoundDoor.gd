@@ -67,8 +67,12 @@ func rewind_tick(tick: int) -> void:
 
 func reset_for_new_cycle() -> void:
 	recorded_ratios.clear()
-	open_ratio = 0.0
-	target_open_ratio = 0.0
+	if _linked_switch != null and _linked_switch.is_pressed:
+		open_ratio = 1.0
+		target_open_ratio = 1.0
+	else:
+		open_ratio = 0.0
+		target_open_ratio = 0.0
 	_update_collision()
 	queue_redraw()
 

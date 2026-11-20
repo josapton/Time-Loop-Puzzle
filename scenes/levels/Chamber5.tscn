@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://dppvnab2vudpp"]
+
+[ext_resource type="Script" path="res://scenes/levels/TimeLoopManager.gd" id="1_manager"]
+[ext_resource type="PackedScene" path="res://scenes/actors/TimeActor.tscn" id="2_actor"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundSwitch.tscn" id="4_switch"]
+[ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundDoor.tscn" id="5_door"]
+[ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundLaser.tscn" id="6_laser"]
+[ext_resource type="PackedScene" path="res://scenes/objects/ChronoBox.tscn" id="7_box"]
+[ext_resource type="PackedScene" path="res://scenes/objects/ExitPortal.tscn" id="8_portal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="9_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/RewindOverlay.tscn" id="10_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/ui/LevelCompleteDialog.tscn" id="11_dialog"]
+
+[node name="Chamber5" type="Node2D"]
+script = ExtResource("1_manager")
+chamber_name = "CHAMBER 5: PARADOKS MASTER"
+max_loop_duration = 18.0
+max_clones = 3
+actor_scene = ExtResource("2_actor")
+
+[node name="Background" type="CanvasModulate" parent="."]
+color = Color(0.95, 0.96, 1, 1)
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(140, 560)
+
+[node name="ClonesContainer" type="Node2D" parent="."]
+
+[node name="Environment" type="Node2D" parent="."]
+
+[node name="Floor" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(640, 620)
+platform_size = Vector2(1200, 40)
+
+[node name="Ceiling" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(640, 60)
+platform_size = Vector2(1200, 40)
+
+[node name="WallLeft" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(50, 340)
+platform_size = Vector2(40, 600)
+
+[node name="WallRight" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(1230, 340)
+platform_size = Vector2(40, 600)
+
+[node name="LaserDivider" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(580, 260)
+platform_size = Vector2(24, 440)
+
+[node name="ReactorLedge" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(780, 380)
+platform_size = Vector2(240, 24)
+
+[node name="ExitWallDivider" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(1000, 290)
+platform_size = Vector2(24, 460)
+
+[node name="ChronoImmuneObjects" type="Node2D" parent="."]
+
+[node name="ChronoBox" parent="ChronoImmuneObjects" instance=ExtResource("7_box")]
+position = Vector2(220, 580)
+
+[node name="TimeBoundObjects" type="Node2D" parent="."]
+
+[node name="LaserSwitch" parent="TimeBoundObjects" instance=ExtResource("4_switch")]
+position = Vector2(380, 600)
+
+[node name="GateLaser" parent="TimeBoundObjects" instance=ExtResource("6_laser")]
+position = Vector2(580, 480)
+linked_switch_path = NodePath("../LaserSwitch")
+beam_length = 120.0
+is_vertical = true
+laser_color = Color(1, 0.2, 0.25, 1)
+
+[node name="ReactorSwitch" parent="TimeBoundObjects" instance=ExtResource("4_switch")]
+position = Vector2(780, 364)
+
+[node name="ExitDoor" parent="TimeBoundObjects" instance=ExtResource("5_door")]
+position = Vector2(1000, 600)
+linked_switch_path = NodePath("../ReactorSwitch")
+door_height = 80.0
+door_width = 20.0
+
+[node name="ExitPortal" parent="." instance=ExtResource("8_portal")]
+position = Vector2(1140, 560)
+
+[node name="HUD" parent="." instance=ExtResource("9_hud")]
+
+[node name="RewindOverlay" parent="." instance=ExtResource("10_overlay")]
+
+[node name="LevelCompleteDialog" parent="." instance=ExtResource("11_dialog")]

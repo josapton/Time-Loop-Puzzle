@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3 uid="uid://chmbr02tnggmn"]
+[gd_scene load_steps=10 format=3 uid="uid://chmbr02tnggmn"]
 
 [ext_resource type="Script" path="res://scenes/levels/TimeLoopManager.gd" id="1_manager"]
 [ext_resource type="PackedScene" path="res://scenes/actors/TimeActor.tscn" id="2_actor"]
@@ -9,15 +9,14 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="7_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/RewindOverlay.tscn" id="8_overlay"]
 [ext_resource type="PackedScene" path="res://scenes/ui/LevelCompleteDialog.tscn" id="9_dialog"]
-[ext_resource type="PackedScene" path="res://scenes/levels/Chamber3.tscn" id="10_next"]
 
 [node name="Chamber2" type="Node2D"]
 script = ExtResource("1_manager")
-chamber_name = "CHAMBER 2: TANGGA MANUSIA"
+chamber_name = "CHAMBER 2: ROKET MANUSIA"
 max_loop_duration = 14.0
 max_clones = 2
 actor_scene = ExtResource("2_actor")
-next_chamber_scene = ExtResource("10_next")
+next_chamber_path = "res://scenes/levels/Chamber3.tscn"
 
 [node name="Background" type="CanvasModulate" parent="."]
 color = Color(0.95, 0.96, 1, 1)
@@ -46,8 +45,8 @@ position = Vector2(1230, 340)
 platform_size = Vector2(40, 600)
 
 [node name="HighLedge" parent="Environment" instance=ExtResource("3_platform")]
-position = Vector2(650, 490)
-platform_size = Vector2(260, 24)
+position = Vector2(650, 410)
+platform_size = Vector2(240, 24)
 
 [node name="WallDivider" parent="Environment" instance=ExtResource("3_platform")]
 position = Vector2(980, 290)
@@ -56,7 +55,7 @@ platform_size = Vector2(24, 460)
 [node name="TimeBoundObjects" type="Node2D" parent="."]
 
 [node name="TimeBoundSwitch" parent="TimeBoundObjects" instance=ExtResource("4_switch")]
-position = Vector2(650, 474)
+position = Vector2(650, 394)
 
 [node name="TimeBoundDoor" parent="TimeBoundObjects" instance=ExtResource("5_door")]
 position = Vector2(980, 600)

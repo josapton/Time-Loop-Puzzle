@@ -4,25 +4,25 @@
 [ext_resource type="PackedScene" path="res://scenes/actors/TimeActor.tscn" id="2_actor"]
 [ext_resource type="PackedScene" path="res://scenes/objects/Platform.tscn" id="3_platform"]
 [ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundSwitch.tscn" id="4_switch"]
-[ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundDoor.tscn" id="5_door"]
-[ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundLaser.tscn" id="6_laser"]
-[ext_resource type="PackedScene" path="res://scenes/objects/ExitPortal.tscn" id="7_portal"]
-[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="8_hud"]
-[ext_resource type="PackedScene" path="res://scenes/ui/RewindOverlay.tscn" id="9_overlay"]
-[ext_resource type="PackedScene" path="res://scenes/ui/LevelCompleteDialog.tscn" id="10_dialog"]
+[ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundLaser.tscn" id="5_laser"]
+[ext_resource type="PackedScene" path="res://scenes/objects/ExitPortal.tscn" id="6_portal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="7_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/RewindOverlay.tscn" id="8_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/ui/LevelCompleteDialog.tscn" id="9_dialog"]
 
 [node name="Chamber4" type="Node2D"]
 script = ExtResource("1_manager")
-chamber_name = "CHAMBER 4: SINKRONISASI PENUH"
+chamber_name = "CHAMBER 4: ANYAMAN WAKTU"
 max_loop_duration = 16.0
-max_clones = 3
+max_clones = 2
 actor_scene = ExtResource("2_actor")
+next_chamber_path = "res://scenes/levels/Chamber5.tscn"
 
 [node name="Background" type="CanvasModulate" parent="."]
 color = Color(0.95, 0.96, 1, 1)
 
 [node name="SpawnPoint" type="Marker2D" parent="."]
-position = Vector2(160, 560)
+position = Vector2(140, 560)
 
 [node name="ClonesContainer" type="Node2D" parent="."]
 
@@ -44,47 +44,57 @@ platform_size = Vector2(40, 600)
 position = Vector2(1230, 340)
 platform_size = Vector2(40, 600)
 
-[node name="PlatformA" parent="Environment" instance=ExtResource("3_platform")]
-position = Vector2(300, 430)
-platform_size = Vector2(200, 24)
+[node name="StepA" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(200, 545)
+platform_size = Vector2(100, 20)
 
-[node name="MidWall" parent="Environment" instance=ExtResource("3_platform")]
-position = Vector2(740, 260)
-platform_size = Vector2(28, 440)
+[node name="PlatformRedSwitch" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(330, 480)
+platform_size = Vector2(160, 24)
 
-[node name="HighWalkway" parent="Environment" instance=ExtResource("3_platform")]
-position = Vector2(920, 470)
-platform_size = Vector2(330, 24)
+[node name="MidCeilingBarrier1" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(480, 290)
+platform_size = Vector2(24, 420)
 
-[node name="DoorDivider" parent="Environment" instance=ExtResource("3_platform")]
-position = Vector2(960, 219)
-platform_size = Vector2(24, 318)
+[node name="StepB" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(580, 545)
+platform_size = Vector2(100, 20)
+
+[node name="PlatformBlueSwitch" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(700, 480)
+platform_size = Vector2(160, 24)
+
+[node name="MidCeilingBarrier2" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(860, 290)
+platform_size = Vector2(24, 420)
 
 [node name="TimeBoundObjects" type="Node2D" parent="."]
 
-[node name="SwitchA" parent="TimeBoundObjects" instance=ExtResource("4_switch")]
-position = Vector2(300, 414)
+[node name="SwitchRed" parent="TimeBoundObjects" instance=ExtResource("4_switch")]
+position = Vector2(330, 464)
 
-[node name="SwitchB" parent="TimeBoundObjects" instance=ExtResource("4_switch")]
-position = Vector2(560, 600)
+[node name="SwitchBlue" parent="TimeBoundObjects" instance=ExtResource("4_switch")]
+position = Vector2(700, 464)
 
-[node name="TimeBoundLaser" parent="TimeBoundObjects" instance=ExtResource("6_laser")]
-position = Vector2(754, 520)
-linked_switch_path = NodePath("../SwitchB")
-beam_length = 80.0
+[node name="LaserRed" parent="TimeBoundObjects" instance=ExtResource("5_laser")]
+position = Vector2(480, 500)
+linked_switch_path = NodePath("../SwitchRed")
+beam_length = 100.0
 is_vertical = true
+laser_color = Color(1, 0.2, 0.25, 1)
 
-[node name="TimeBoundDoor" parent="TimeBoundObjects" instance=ExtResource("5_door")]
-position = Vector2(960, 458)
-linked_switch_path = NodePath("../SwitchA")
-door_height = 80.0
-door_width = 20.0
+[node name="LaserBlue" parent="TimeBoundObjects" instance=ExtResource("5_laser")]
+position = Vector2(860, 500)
+linked_switch_path = NodePath("../SwitchBlue")
+beam_length = 100.0
+is_vertical = true
+laser_color = Color(0.2, 0.75, 1, 1)
 
-[node name="ExitPortal" parent="." instance=ExtResource("7_portal")]
-position = Vector2(1100, 410)
+[node name="ExitPortal" parent="." instance=ExtResource("6_portal")]
+position = Vector2(1080, 560)
 
-[node name="HUD" parent="." instance=ExtResource("8_hud")]
+[node name="HUD" parent="." instance=ExtResource("7_hud")]
 
-[node name="RewindOverlay" parent="." instance=ExtResource("9_overlay")]
+[node name="RewindOverlay" parent="." instance=ExtResource("8_overlay")]
 
-[node name="LevelCompleteDialog" parent="." instance=ExtResource("10_dialog")]
+[node name="LevelCompleteDialog" parent="." instance=ExtResource("9_dialog")]

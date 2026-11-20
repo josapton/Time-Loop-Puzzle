@@ -14,7 +14,7 @@ enum State { WAITING_INPUT, RECORDING, REWINDING, COMPLETED }
 @export var max_loop_duration: float = 15.0
 @export var max_clones: int = 3
 @export var actor_scene: PackedScene
-@export var next_chamber_scene: PackedScene
+@export_file("*.tscn") var next_chamber_path: String = ""
 
 var current_state: State = State.WAITING_INPUT
 var current_tick: int = 0
@@ -261,14 +261,18 @@ func undo_last_clone() -> void:
 	if is_instance_valid(rewind_overlay):
 		rewind_overlay.set_rewind_active(false)
 		
+	for box in get_tree().get_nodes_in_group("pushable_box"):
+		if box.has_method("undo_last_timeline"):
+			box.undo_last_timeline()
+		
 	_spawn_new_cycle()
 
 func full_reset_chamber() -> void:
 	recorded_timelines.clear()
 	cycles_count = 1
 	
-	# Reset all Chrono-Immune objects to initial positions
-	for box in get_tree().get_nodes_in_group("chrono_immune_objects"):
+	# Reset all boxes to initial positions and clear histories
+	for box in get_tree().get_nodes_in_group("pushable_box"):
 		if box.has_method("full_reset_to_start"):
 			box.full_reset_to_start()
 			
@@ -291,9 +295,9 @@ func _on_level_completed() -> void:
 			chamber_name,
 			recorded_timelines.size(),
 			cycles_count,
-			next_chamber_scene != null
+			not next_chamber_path.is_empty()
 		)
 
 func _on_next_chamber() -> void:
-	if next_chamber_scene != null:
-		get_tree().change_scene_to_packed(next_chamber_scene)
+	if not next_chamber_path.is_empty():
+		get_tree().change_scene_to_file(next_chamber_path)
