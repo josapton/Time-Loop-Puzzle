@@ -1,0 +1,83 @@
+[gd_scene format=3 uid="uid://mainmenu001"]
+
+[ext_resource type="Script" path="res://scenes/ui/MainMenu.gd" id="1_menu"]
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Card" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(520, 440)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/Card"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.9, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_font_sizes/font_size = 36
+text = "TIME-LOOP PUZZLE"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.82, 0.92, 1)
+theme_override_font_sizes/font_size = 15
+text = "Koreografi Waktu Bersama Versi Masa Lalu Dirimu"
+horizontal_alignment = 1
+
+[node name="ProgressLabel" type="Label" parent="CenterContainer/Card/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.3, 1)
+theme_override_font_sizes/font_size = 14
+text = "Progres: 0 / 7 Chamber  |  Bintang: 0 / 21 ★"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="CenterContainer/Card/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="PlayButton" type="Button" parent="CenterContainer/Card/VBox"]
+custom_minimum_size = Vector2(320, 48)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 17
+text = "▶ Mulai Permainan"
+
+[node name="SelectButton" type="Button" parent="CenterContainer/Card/VBox"]
+custom_minimum_size = Vector2(320, 44)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 16
+text = "☰ Pilih Chamber"
+
+[node name="ResetButton" type="Button" parent="CenterContainer/Card/VBox"]
+custom_minimum_size = Vector2(320, 38)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 14
+text = "↺ Reset Progres Tersimpan"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/Card/VBox"]
+custom_minimum_size = Vector2(320, 38)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 14
+text = "Keluar"

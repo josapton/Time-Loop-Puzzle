@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://tblift001"]
+
+[ext_resource type="Script" path="res://scenes/objects/TimeBoundLift.gd" id="1_lift"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lift"]
+size = Vector2(120, 20)
+
+[node name="TimeBoundLift" type="StaticBody2D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_lift")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_lift")

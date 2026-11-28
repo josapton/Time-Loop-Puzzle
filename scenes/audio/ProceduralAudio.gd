@@ -148,3 +148,26 @@ static func create_win() -> AudioStreamWAV:
 		samples[i] = wave * env * 0.45
 		
 	return generate_wav(samples, mix_rate)
+
+static func create_ambient_pad() -> AudioStreamWAV:
+	var mix_rate := 22050
+	var duration := 4.0
+	var num_samples := int(mix_rate * duration)
+	var samples := PackedFloat32Array()
+	samples.resize(num_samples)
+
+	# Gentle seamless C-minor/sus2 ambient pad loop
+	var freqs := [130.81, 196.00, 261.63, 293.66]
+	for i in range(num_samples):
+		var t := float(i) / float(mix_rate)
+		var lfo := 0.7 + 0.3 * sin(t / duration * TAU)
+		var mix := 0.0
+		for f in freqs:
+			mix += sin(t * float(f) * TAU)
+		samples[i] = (mix / float(freqs.size())) * lfo * 0.14
+
+	var wav := generate_wav(samples, mix_rate)
+	wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	wav.loop_begin = 0
+	wav.loop_end = num_samples
+	return wav

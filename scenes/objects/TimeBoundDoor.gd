@@ -14,7 +14,7 @@ var target_open_ratio: float = 0.0
 var recorded_ratios: Array[float] = []
 
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
-var _linked_switch: TimeBoundSwitch
+var _linked_switch: Node
 
 func _ready() -> void:
 	add_to_group("time_bound_objects")
@@ -22,8 +22,8 @@ func _ready() -> void:
 	add_to_group("closed_door")
 	
 	if not linked_switch_path.is_empty():
-		_linked_switch = get_node_or_null(linked_switch_path) as TimeBoundSwitch
-		if _linked_switch:
+		_linked_switch = get_node_or_null(linked_switch_path)
+		if _linked_switch and _linked_switch.has_signal("toggled"):
 			_linked_switch.toggled.connect(_on_switch_toggled)
 			
 	_update_collision()
@@ -67,7 +67,13 @@ func rewind_tick(tick: int) -> void:
 
 func reset_for_new_cycle() -> void:
 	recorded_ratios.clear()
-	if _linked_switch != null and _linked_switch.is_pressed:
+	var active := false
+	if _linked_switch != null:
+		if "is_pressed" in _linked_switch:
+			active = bool(_linked_switch.is_pressed)
+		elif "is_activated" in _linked_switch:
+			active = bool(_linked_switch.is_activated)
+	if active:
 		open_ratio = 1.0
 		target_open_ratio = 1.0
 	else:
