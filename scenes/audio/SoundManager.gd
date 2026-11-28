@@ -11,6 +11,7 @@ var sfx_tick_urgent: AudioStreamWAV
 var sfx_rewind: AudioStreamWAV
 var sfx_paradox: AudioStreamWAV
 var sfx_win: AudioStreamWAV
+var _ambient_player: AudioStreamPlayer
 
 var _players: Array[AudioStreamPlayer] = []
 const MAX_PLAYERS := 8
@@ -20,6 +21,7 @@ func _ready() -> void:
 	_setup_inputs()
 	_init_sounds()
 	_init_players()
+	_init_ambient()
 
 func _setup_inputs() -> void:
 	_register_action_key("move_left", [KEY_A, KEY_LEFT])
@@ -54,6 +56,13 @@ func _init_players() -> void:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)
+
+func _init_ambient() -> void:
+	_ambient_player = AudioStreamPlayer.new()
+	_ambient_player.stream = ProceduralAudio.create_ambient_pad()
+	_ambient_player.volume_db = -18.0
+	add_child(_ambient_player)
+	_ambient_player.play()
 
 func _play_stream(stream: AudioStream, pitch_scale: float = 1.0, volume_db: float = 0.0) -> void:
 	if stream == null:

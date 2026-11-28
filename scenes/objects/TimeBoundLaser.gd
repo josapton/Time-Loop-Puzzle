@@ -17,7 +17,7 @@ var recorded_states: Array[bool] = []
 var _anim_phase: float = 0.0
 
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
-var _linked_switch: TimeBoundSwitch
+var _linked_switch: Node
 
 func _ready() -> void:
 	add_to_group("time_bound_objects")
@@ -25,8 +25,8 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	
 	if not linked_switch_path.is_empty():
-		_linked_switch = get_node_or_null(linked_switch_path) as TimeBoundSwitch
-		if _linked_switch:
+		_linked_switch = get_node_or_null(linked_switch_path)
+		if _linked_switch and _linked_switch.has_signal("toggled"):
 			_linked_switch.toggled.connect(_on_switch_toggled)
 			
 	is_beam_active = active_default
@@ -81,7 +81,13 @@ func rewind_tick(tick: int) -> void:
 
 func reset_for_new_cycle() -> void:
 	recorded_states.clear()
-	if _linked_switch != null and _linked_switch.is_pressed:
+	var active := false
+	if _linked_switch != null:
+		if "is_pressed" in _linked_switch:
+			active = bool(_linked_switch.is_pressed)
+		elif "is_activated" in _linked_switch:
+			active = bool(_linked_switch.is_activated)
+	if active:
 		is_beam_active = not active_default
 	else:
 		is_beam_active = active_default

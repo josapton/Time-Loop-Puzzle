@@ -1,0 +1,88 @@
+[gd_scene load_steps=12 format=3 uid="uid://chmbr07shld01"]
+
+[ext_resource type="Script" path="res://scenes/levels/TimeLoopManager.gd" id="1_manager"]
+[ext_resource type="PackedScene" path="res://scenes/actors/TimeActor.tscn" id="2_actor"]
+[ext_resource type="PackedScene" path="res://scenes/objects/Platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" path="res://scenes/objects/TimeBoundDoor.tscn" id="4_door"]
+[ext_resource type="PackedScene" path="res://scenes/objects/ReflectiveLaser.tscn" id="5_rlaser"]
+[ext_resource type="PackedScene" path="res://scenes/objects/LaserSensor.tscn" id="6_sensor"]
+[ext_resource type="PackedScene" path="res://scenes/objects/EnergyWire.tscn" id="7_wire"]
+[ext_resource type="PackedScene" path="res://scenes/objects/ExitPortal.tscn" id="8_portal"]
+[ext_resource type="PackedScene" path="res://scenes/ui/HUD.tscn" id="9_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/RewindOverlay.tscn" id="10_overlay"]
+[ext_resource type="PackedScene" path="res://scenes/ui/LevelCompleteDialog.tscn" id="11_dialog"]
+
+[node name="Chamber7" type="Node2D"]
+script = ExtResource("1_manager")
+chamber_name = "CHAMBER 7: PERISAI CAHAYA"
+max_loop_duration = 16.0
+max_clones = 2
+actor_scene = ExtResource("2_actor")
+
+[node name="Background" type="CanvasModulate" parent="."]
+color = Color(0.95, 0.96, 1, 1)
+
+[node name="SpawnPoint" type="Marker2D" parent="."]
+position = Vector2(140, 560)
+
+[node name="ClonesContainer" type="Node2D" parent="."]
+
+[node name="Environment" type="Node2D" parent="."]
+
+[node name="Floor" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(640, 620)
+platform_size = Vector2(1200, 40)
+
+[node name="Ceiling" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(640, 60)
+platform_size = Vector2(1200, 40)
+
+[node name="WallLeft" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(50, 340)
+platform_size = Vector2(40, 600)
+
+[node name="WallRight" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(1230, 340)
+platform_size = Vector2(40, 600)
+
+[node name="StepClone" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(280, 545)
+platform_size = Vector2(100, 20)
+
+[node name="PlatformClone" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(420, 480)
+platform_size = Vector2(140, 24)
+
+[node name="WallDivider" parent="Environment" instance=ExtResource("3_platform")]
+position = Vector2(960, 300)
+platform_size = Vector2(24, 440)
+
+[node name="TimeBoundObjects" type="Node2D" parent="."]
+
+[node name="LaserSensor" parent="TimeBoundObjects" instance=ExtResource("6_sensor")]
+position = Vector2(780, 446)
+
+[node name="ExitDoor" parent="TimeBoundObjects" instance=ExtResource("4_door")]
+position = Vector2(960, 600)
+linked_switch_path = NodePath("../LaserSensor")
+door_height = 80.0
+door_width = 20.0
+
+[node name="TopLaser" parent="." instance=ExtResource("5_rlaser")]
+position = Vector2(420, 84)
+beam_direction = Vector2(0, 1)
+max_length = 600.0
+laser_color = Color(1, 0.25, 0.25, 1)
+
+[node name="WireSensor" parent="." instance=ExtResource("7_wire")]
+source_path = NodePath("../TimeBoundObjects/LaserSensor")
+target_path = NodePath("../TimeBoundObjects/ExitDoor")
+
+[node name="ExitPortal" parent="." instance=ExtResource("8_portal")]
+position = Vector2(1120, 560)
+
+[node name="HUD" parent="." instance=ExtResource("9_hud")]
+
+[node name="RewindOverlay" parent="." instance=ExtResource("10_overlay")]
+
+[node name="LevelCompleteDialog" parent="." instance=ExtResource("11_dialog")]

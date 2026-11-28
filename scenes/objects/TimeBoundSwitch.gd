@@ -9,6 +9,7 @@ signal toggled(is_active: bool)
 @export var is_toggle_type: bool = false # false = momentary pressure plate, true = toggle switch
 
 var is_pressed: bool = false
+var _was_physically_pressed: bool = false
 var recorded_states: Array[bool] = []
 var bodies_on_plate: Array[Node2D] = []
 
@@ -60,11 +61,19 @@ func _physics_process(_delta: float) -> void:
 					should_press = true
 					break
 
-	if should_press != is_pressed:
-		is_pressed = should_press
-		SoundManager.play_switch(is_pressed)
-		toggled.emit(is_pressed)
-		queue_redraw()
+	if is_toggle_type:
+		if should_press and not _was_physically_pressed:
+			is_pressed = not is_pressed
+			SoundManager.play_switch(is_pressed)
+			toggled.emit(is_pressed)
+			queue_redraw()
+		_was_physically_pressed = should_press
+	else:
+		if should_press != is_pressed:
+			is_pressed = should_press
+			SoundManager.play_switch(is_pressed)
+			toggled.emit(is_pressed)
+			queue_redraw()
 
 func record_tick(tick: int) -> void:
 	if recorded_states.size() <= tick:
@@ -86,6 +95,7 @@ func reset_for_new_cycle() -> void:
 	recorded_states.clear()
 	bodies_on_plate.clear()
 	is_pressed = false
+	_was_physically_pressed = false
 	for box: Node in get_tree().get_nodes_in_group("pushable_box"):
 		if box is Node2D:
 			var node2d := box as Node2D
@@ -93,13 +103,15 @@ func reset_for_new_cycle() -> void:
 			var dy: float = absf(node2d.global_position.y - global_position.y)
 			if dx < 30.0 and dy < 28.0:
 				is_pressed = true
+				_was_physically_pressed = true
 				break
 	toggled.emit(is_pressed)
 	queue_redraw()
 
 func _draw() -> void:
 	var base_color := Color(0.2, 0.25, 0.35)
-	var plate_color := Color(0.2, 0.85, 1.0) if is_pressed else Color(0.8, 0.4, 0.2)
+	var inactive_col := Color(0.9, 0.72, 0.2) if is_toggle_type else Color(0.8, 0.4, 0.2)
+	var plate_color := Color(0.2, 0.85, 1.0) if is_pressed else inactive_col
 	
 	# Base mount
 	draw_rect(Rect2(-24, 0, 48, 8), base_color)
@@ -110,6 +122,17 @@ func _draw() -> void:
 	var pad_height := 4.0 if is_pressed else 6.0
 	draw_rect(Rect2(-20, pad_y, 40, pad_height), plate_color)
 	
-	# Energy glow in center
-	var glow_radius := 6.0 if is_pressed else 3.0
-	draw_circle(Vector2(0, pad_y + pad_height * 0.5), glow_radius, Color.WHITE if is_pressed else plate_color)
+	if is_toggle_type:
+		# Toggle lever diamond glyph above plate
+		var dy := pad_y - 6.0
+		var pts := PackedVector2Array([
+			Vector2(0, dy - 5),
+			Vector2(5, dy),
+			Vector2(0, dy + 5),
+			Vector2(-5, dy)
+		])
+		draw_colored_polygon(pts, plate_color)
+	else:
+		# Energy glow in center
+		var glow_radius := 6.0 if is_pressed else 3.0
+		draw_circle(Vector2(0, pad_y + pad_height * 0.5), glow_radius, Color.WHITE if is_pressed else plate_color)

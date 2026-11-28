@@ -21,6 +21,9 @@ var current_tick: int = 0
 var max_ticks: int = 0
 var cycles_count: int = 1
 var has_active_paradox: bool = false
+var chamber_elapsed_time: float = 0.0
+var _camera: Camera2D
+var _shake_strength: float = 0.0
 
 # Array of Arrays containing TickFrames
 var recorded_timelines: Array[Array] = []
@@ -53,6 +56,7 @@ func _ready() -> void:
 	if is_instance_valid(complete_dialog):
 		complete_dialog.next_chamber_requested.connect(_on_next_chamber)
 		complete_dialog.retry_chamber_requested.connect(full_reset_chamber)
+		complete_dialog.menu_requested.connect(_on_menu_requested)
 
 	# Connect any hazards in the level
 	for hazard in get_tree().get_nodes_in_group("temporal_hazards"):
@@ -62,7 +66,19 @@ func _ready() -> void:
 	if is_instance_valid(rewind_overlay):
 		rewind_overlay.set_rewind_active(false)
 		
+	_setup_camera()
 	_spawn_new_cycle()
+
+func _setup_camera() -> void:
+	_camera = get_node_or_null("Camera2D") as Camera2D
+	if _camera == null:
+		_camera = Camera2D.new()
+		_camera.position = Vector2(640, 360)
+		add_child(_camera)
+	_camera.make_current()
+
+func trigger_shake(amount: float = 6.0) -> void:
+	_shake_strength = maxf(_shake_strength, amount)
 
 func _input(event: InputEvent) -> void:
 	if current_state == State.COMPLETED:
@@ -84,6 +100,23 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("restart_level"):
 		full_reset_chamber()
 		get_viewport().set_input_as_handled()
+		
+	# Return to Chamber Select (ESC)
+	elif event.is_action_pressed("ui_cancel"):
+		_on_menu_requested()
+		get_viewport().set_input_as_handled()
+
+func _process(delta: float) -> void:
+	if current_state == State.RECORDING or current_state == State.REWINDING:
+		chamber_elapsed_time += delta
+	if is_instance_valid(_camera) and _shake_strength > 0.05:
+		_camera.offset = Vector2(
+			randf_range(-_shake_strength, _shake_strength),
+			randf_range(-_shake_strength, _shake_strength)
+		)
+		_shake_strength = lerpf(_shake_strength, 0.0, minf(1.0, delta * 14.0))
+	elif is_instance_valid(_camera) and _camera.offset != Vector2.ZERO:
+		_camera.offset = Vector2.ZERO
 
 func _physics_process(_delta: float) -> void:
 	match current_state:
@@ -243,15 +276,21 @@ func _spawn_new_cycle() -> void:
 		hud.update_time(0.0, max_loop_duration, true)
 		hud.show_paradox_warning(false)
 
-func _on_clone_paradox(_actor: TimeActor) -> void:
+func _on_clone_paradox(actor: TimeActor) -> void:
 	has_active_paradox = true
+	trigger_shake(6.0)
+	if is_instance_valid(actor):
+		ParticleBurst.spawn(self, actor.global_position, Color(1.0, 0.25, 0.25, 0.9), 14, 130.0)
 	if is_instance_valid(hud):
 		hud.show_paradox_warning(true)
 
-func _on_hazard_hit(_player: Node2D) -> void:
+func _on_hazard_hit(player: Node2D) -> void:
 	# Hazard (laser/spike) touched: instant rewind
 	if current_state == State.RECORDING:
 		SoundManager.play_paradox()
+		trigger_shake(9.0)
+		if is_instance_valid(player):
+			ParticleBurst.spawn(self, player.global_position, Color(1.0, 0.3, 0.2, 0.95), 18, 160.0)
 		start_rewind()
 
 func undo_last_clone() -> void:
@@ -270,6 +309,7 @@ func undo_last_clone() -> void:
 func full_reset_chamber() -> void:
 	recorded_timelines.clear()
 	cycles_count = 1
+	chamber_elapsed_time = 0.0
 	
 	# Reset all boxes to initial positions and clear histories
 	for box in get_tree().get_nodes_in_group("pushable_box"):
@@ -290,14 +330,29 @@ func _on_level_completed() -> void:
 	SoundManager.play_win()
 	chamber_completed.emit()
 	
+	var scene_path := scene_file_path
+	var result := SaveManager.record_chamber_clear(
+		scene_path,
+		recorded_timelines.size(),
+		cycles_count,
+		chamber_elapsed_time
+	)
+	
 	if is_instance_valid(complete_dialog):
 		complete_dialog.show_dialog(
 			chamber_name,
 			recorded_timelines.size(),
 			cycles_count,
-			not next_chamber_path.is_empty()
+			not next_chamber_path.is_empty(),
+			int(result.get("stars", 3)),
+			int(result.get("par_clones", 1)),
+			chamber_elapsed_time,
+			bool(result.get("is_new_best", false))
 		)
 
 func _on_next_chamber() -> void:
 	if not next_chamber_path.is_empty():
 		get_tree().change_scene_to_file(next_chamber_path)
+
+func _on_menu_requested() -> void:
+	get_tree().change_scene_to_file("res://scenes/ui/ChamberSelect.tscn")

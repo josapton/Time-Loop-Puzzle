@@ -18,6 +18,7 @@ chamber_name = "CHAMBER 5: PARADOKS MASTER"
 max_loop_duration = 18.0
 max_clones = 3
 actor_scene = ExtResource("2_actor")
+next_chamber_path = "res://scenes/levels/Chamber6.tscn"
 
 [node name="Background" type="CanvasModulate" parent="."]
 color = Color(0.95, 0.96, 1, 1)

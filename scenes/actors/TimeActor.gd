@@ -123,6 +123,8 @@ func _physics_process(delta: float) -> void:
 		coyote_timer = COYOTE_DURATION
 		if not was_on_floor_last_frame and velocity.y > 50.0:
 			SoundManager.play_land()
+			if get_parent() != null:
+				ParticleBurst.spawn(get_parent(), global_position + Vector2(0, 14), Color(0.65, 0.85, 1.0, 0.7), 6, 65.0)
 	else:
 		coyote_timer = maxf(0.0, coyote_timer - delta)
 		velocity += get_gravity() * delta * GRAVITY_SCALE
@@ -149,8 +151,8 @@ func _physics_process(delta: float) -> void:
 					target_actor = collider.get_parent() as TimeActor
 				if target_actor != null and target_actor.is_clone:
 					# Subtle momentum transfer (capped to keep jump realistic and controllable)
-					var upward_boost := minf(0.0, target_actor.velocity.y * 0.15)
-					jump_power = clampf(JUMP_VELOCITY * 1.05 + upward_boost, -520.0, JUMP_VELOCITY)
+					var upward_boost := minf(0.0, target_actor.velocity.y * 0.12)
+					jump_power = clampf(JUMP_VELOCITY * 1.05 + upward_boost, -490.0, JUMP_VELOCITY)
 					break
 		velocity.y = jump_power
 		coyote_timer = 0.0
@@ -232,12 +234,12 @@ func apply_playback_frame(timeline: Array, tick: int) -> void:
 				queue_redraw()
 				return
 
-	# Carry passenger (live player) smoothly with the clone
+	# Carry passenger (live player) smoothly with the clone without double-applying jump velocity
 	if is_instance_valid(passenger) and not is_paradoxed:
 		passenger.global_position += delta_pos
-		# If clone is ascending/jumping, lift and propel the passenger upward
 		if frame.velocity.y < 0.0:
-			passenger.velocity.y = minf(passenger.velocity.y, frame.velocity.y)
+			# Zero out downward gravity while riding upward; delta_pos already lifts at clone's exact speed
+			passenger.velocity.y = minf(passenger.velocity.y, 0.0)
 
 	if is_instance_valid(head_platform):
 		head_platform.constant_linear_velocity = frame.velocity
@@ -318,7 +320,13 @@ func _draw() -> void:
 	draw_rect(Rect2(draw_pos.x + visor_offset_x - 3.0, draw_pos.y - 19.0, 7.0, 6.0), accent_color)
 	draw_rect(Rect2(draw_pos.x + visor_offset_x - 2.0, draw_pos.y - 18.0, 5.0, 4.0), Color.WHITE)
 
-	# Interaction Aura (when holding interact key)
+	# Interaction Shield (when holding interact key [E])
 	if is_interacting:
 		var pulse := (sin(anim_time * 20.0) + 1.0) * 0.5
-		draw_arc(draw_pos + Vector2(0, -5), 18.0 + pulse * 4.0, 0.0, TAU, 16, accent_color * Color(1, 1, 1, 0.6), 2.0)
+		draw_arc(draw_pos + Vector2(0, -5), 18.0 + pulse * 3.0, 0.0, TAU, 16, accent_color * Color(1, 1, 1, 0.45), 1.5)
+		# Angled energy reflector shield in front of actor
+		var sx := 14.0 * flip_mul
+		var shield_top := draw_pos + Vector2(sx - 6.0 * flip_mul, -22.0)
+		var shield_bot := draw_pos + Vector2(sx + 6.0 * flip_mul, 6.0)
+		draw_line(shield_top, shield_bot, Color(0.4, 0.95, 1.0, 0.95), 5.0)
+		draw_line(shield_top, shield_bot, Color.WHITE, 2.0)
